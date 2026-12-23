@@ -1,0 +1,350 @@
+{
+  "name": "pupils-per-teacher",
+  "title": "Pupils per Teacher by Country since 1970",
+  "description": "South Korea had 57 primary pupils for every teacher in 1971 and has fewer than 15 now. Pakistan has gone the other way, from 41 to 58. Pupils per teacher each year in primary and secondary schools, for over 200 countries and territories since 1970.",
+  "keywords": [
+    "pupil teacher ratio by country",
+    "student teacher ratio by country",
+    "pupils per teacher",
+    "primary school teachers",
+    "class size by country",
+    "South Korea schools",
+    "education statistics",
+    "UNESCO education data"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-SA-4.0",
+      "title": "Creative Commons Attribution-ShareAlike 4.0",
+      "path": "https://databrowser.uis.unesco.org/terms-and-conditions"
+    }
+  ],
+  "sources": [
+    {
+      "title": "UNESCO Institute for Statistics (UIS), Pupil-teacher ratio, headcount, primary (PTRHC.1) and secondary (PTRHC.2T3)",
+      "path": "https://databrowser.uis.unesco.org/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "pupils-per-teacher": {
+          "key": [
+            "year",
+            "area"
+          ],
+          "dateField": "year",
+          "minRows": 7500
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "pupils-per-teacher",
+      "path": "data/pupils-per-teacher.csv",
+      "title": "Pupils per teacher each year, by country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year",
+          "area"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year in which the school year ends."
+          },
+          {
+            "name": "area",
+            "type": "string",
+            "description": "Country or territory, the world, or a World Bank income group."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Three-letter country code. Blank for the world and income groups."
+          },
+          {
+            "name": "area_type",
+            "type": "string",
+            "description": "country, or group for the world and income groups.",
+            "constraints": {
+              "enum": [
+                "country",
+                "group"
+              ]
+            }
+          },
+          {
+            "name": "primary",
+            "type": "number",
+            "description": "Pupils per teacher in primary schools. Blank where UNESCO has no figure."
+          },
+          {
+            "name": "secondary",
+            "type": "number",
+            "description": "Pupils per teacher in secondary schools. Blank where UNESCO has no figure."
+          },
+          {
+            "name": "estimated",
+            "type": "string",
+            "description": "Which of the figures is an estimate, by UNESCO or by the country. Blank if neither is."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "four-countries",
+      "title": "South Korea went from 57 primary pupils per teacher to 14.5; Pakistan went up to 58",
+      "description": "Pupils per teacher in primary schools since 1971. Lines are broken where UNESCO has no figure for four years or more.",
+      "resources": [
+        "pupils-per-teacher"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "indexof(['South Korea','Pakistan','India','China'], datum.area) >= 0 && isValid(datum.primary) && datum.primary !== ''"
+          },
+          {
+            "calculate": "toNumber(datum.primary)",
+            "as": "v"
+          },
+          {
+            "window": [
+              {
+                "op": "lag",
+                "field": "yr",
+                "as": "prev"
+              }
+            ],
+            "groupby": [
+              "area"
+            ],
+            "sort": [
+              {
+                "field": "yr"
+              }
+            ]
+          },
+          {
+            "calculate": "datum.prev != null && datum.yr - datum.prev > 4 ? 1 : 0",
+            "as": "brk"
+          },
+          {
+            "window": [
+              {
+                "op": "sum",
+                "field": "brk",
+                "as": "run"
+              }
+            ],
+            "groupby": [
+              "area"
+            ],
+            "sort": [
+              {
+                "field": "yr"
+              }
+            ]
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 7,
+              "grid": false
+            },
+            "scale": {
+              "domainMin": 1970,
+              "nice": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "axis": {
+              "title": "Primary pupils per teacher",
+              "tickCount": 6
+            },
+            "scale": {
+              "domain": [
+                0,
+                60
+              ]
+            }
+          },
+          "color": {
+            "field": "area",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "Pakistan",
+                "India",
+                "China",
+                "South Korea"
+              ],
+              "range": [
+                "#b45309",
+                "#60a5fa",
+                "#8b929d",
+                "#111827"
+              ]
+            },
+            "legend": {
+              "orient": "top",
+              "symbolType": "stroke",
+              "symbolStrokeWidth": 3
+            }
+          },
+          "detail": {
+            "field": "run"
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "area",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "title": "Primary pupils per teacher",
+                  "format": ".1f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "countries-2024",
+      "title": "A primary teacher in Pakistan had 57 pupils in 2024, against 8 in Norway",
+      "description": "Primary pupils per teacher in 2024 in 13 countries and the world as a whole.",
+      "resources": [
+        "pupils-per-teacher"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 400,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "datum.yr == 2024 && indexof(['Pakistan', 'Chad', 'Tanzania', 'Ethiopia', 'Rwanda', 'India', 'Philippines', 'United Kingdom', 'World', 'China', 'South Korea', 'United States', 'Sweden', 'Norway'], datum.area) >= 0"
+          },
+          {
+            "calculate": "toNumber(datum.primary)",
+            "as": "v"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "area",
+            "type": "nominal",
+            "sort": {
+              "field": "v",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "title": null,
+              "labelLimit": 200
+            }
+          },
+          "x": {
+            "field": "v",
+            "type": "quantitative",
+            "axis": {
+              "title": "Primary pupils per teacher",
+              "tickCount": 6
+            },
+            "scale": {
+              "domain": [
+                0,
+                62
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.area == 'World'",
+                  "value": "#111827"
+                },
+                "value": "#8b929d"
+              },
+              "tooltip": [
+                {
+                  "field": "area",
+                  "title": "Country"
+                },
+                {
+                  "field": "v",
+                  "title": "Primary pupils per teacher",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "v",
+                "format": ".0f"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
