@@ -1,13 +1,12 @@
 {
   "name": "pupils-per-teacher",
   "title": "Pupils per Teacher by Country since 1970",
-  "description": "South Korea had 57 primary pupils for every teacher in 1971 and has fewer than 15 now. Pakistan has gone the other way, from 41 to 58. Pupils per teacher each year in primary and secondary schools, for over 200 countries and territories since 1970.",
+  "description": "South Korea had 57 primary pupils for every teacher in 1971 and had fewer than 15 in 2024, when the world average was 23. Pupils per teacher each year in primary and secondary schools, for over 200 countries and territories since 1970.",
   "keywords": [
     "pupil teacher ratio by country",
     "student teacher ratio by country",
     "pupils per teacher",
     "primary school teachers",
-    "class size by country",
     "South Korea schools",
     "education statistics",
     "UNESCO education data"
@@ -64,7 +63,7 @@
           {
             "name": "area",
             "type": "string",
-            "description": "Country or territory, the world, or a World Bank income group."
+            "description": "Country or territory, the world, or an income group: the countries on the World Bank's July 2026 list, in every year."
           },
           {
             "name": "country_code",
@@ -85,12 +84,12 @@
           {
             "name": "primary",
             "type": "number",
-            "description": "Pupils per teacher in primary schools. Blank where UNESCO has no figure."
+            "description": "Pupils per teacher in primary schools. Blank where UNESCO has no figure, or none that can be right."
           },
           {
             "name": "secondary",
             "type": "number",
-            "description": "Pupils per teacher in secondary schools. Blank where UNESCO has no figure."
+            "description": "Pupils per teacher in secondary schools. Blank where UNESCO has no figure, or none that can be right."
           },
           {
             "name": "estimated",
@@ -103,9 +102,9 @@
   ],
   "views": [
     {
-      "name": "four-countries",
-      "title": "South Korea went from 57 primary pupils per teacher to 14.5; Pakistan went up to 58",
-      "description": "Pupils per teacher in primary schools since 1971. Lines are broken where UNESCO has no figure for four years or more.",
+      "name": "south-korea",
+      "title": "South Korea went from 57 primary pupils per teacher in 1971 to 14.5 in 2024",
+      "description": "Pupils per teacher in primary schools since 1970. Countries are grouped by their income today, so the poorest countries in 1970 are not all in the low-income line.",
       "resources": [
         "pupils-per-teacher"
       ],
@@ -119,7 +118,7 @@
             "as": "yr"
           },
           {
-            "filter": "indexof(['South Korea','Pakistan','India','China'], datum.area) >= 0 && isValid(datum.primary) && datum.primary !== ''"
+            "filter": "indexof(['South Korea','World','Low-income countries','High-income countries'], datum.area) >= 0 && isValid(datum.primary) && datum.primary !== ''"
           },
           {
             "calculate": "toNumber(datum.primary)",
@@ -199,16 +198,16 @@
             "title": null,
             "scale": {
               "domain": [
-                "Pakistan",
-                "India",
-                "China",
-                "South Korea"
+                "South Korea",
+                "Low-income countries",
+                "World",
+                "High-income countries"
               ],
               "range": [
+                "#111827",
                 "#b45309",
-                "#60a5fa",
                 "#8b929d",
-                "#111827"
+                "#60a5fa"
               ]
             },
             "legend": {
@@ -251,8 +250,8 @@
     },
     {
       "name": "countries-2024",
-      "title": "A primary teacher in Pakistan had 57 pupils in 2024, against 8 in Norway",
-      "description": "Primary pupils per teacher in 2024 in 13 countries and the world as a whole.",
+      "title": "Chad had 56 primary pupils per teacher in 2024; Norway had 8",
+      "description": "Primary pupils per teacher in 2024 in 12 countries and the world as a whole.",
       "resources": [
         "pupils-per-teacher"
       ],
@@ -266,7 +265,7 @@
             "as": "yr"
           },
           {
-            "filter": "datum.yr == 2024 && indexof(['Pakistan', 'Chad', 'Tanzania', 'Ethiopia', 'Rwanda', 'India', 'Philippines', 'United Kingdom', 'World', 'China', 'South Korea', 'United States', 'Sweden', 'Norway'], datum.area) >= 0"
+            "filter": "datum.yr == 2024 && indexof(['Chad', 'Malawi', 'Tanzania', 'Ethiopia', 'Rwanda', 'India', 'Philippines', 'World', 'China', 'South Korea', 'United States', 'Sweden', 'Norway'], datum.area) >= 0"
           },
           {
             "calculate": "toNumber(datum.primary)",
